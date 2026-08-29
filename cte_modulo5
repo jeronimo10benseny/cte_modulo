@@ -1,0 +1,31 @@
+-- ==============================================================================
+-- PROYECTO: ANÁLISIS AGREGADO MULTICAPA - MÓDULO 5
+-- ARCHIVO: modulo_5/analisis_ctes.sql
+-- AUTOR: Jerónimo Diez Benseny
+-- DESCRIPCIÓN: Informe de rendimiento regional utilizando Common Table Expressions (CTEs)
+-- ==============================================================================
+
+-- Definición de la Common Table Expression (CTE) para modularizar la agregación
+WITH ventas_por_region AS (
+    SELECT 
+        r.nombre_region,
+        SUM(v.monto) AS total_ventas_region
+    FROM ventas v
+    INNER JOIN regiones r 
+        ON v.id_region = r.id_region
+    GROUP BY 
+        r.nombre_region
+)
+
+-- Consulta Principal: Filtrado contra el promedio global y ordenamiento de negocio
+SELECT 
+    vpr.nombre_region,
+    vpr.total_ventas_region
+FROM ventas_por_region vpr
+WHERE vpr.total_ventas_region > (
+    -- Subconsulta para calcular el promedio de ventas entre todas las transacciones
+    SELECT AVG(monto) 
+    FROM ventas
+)
+ORDER BY 
+    vpr.total_ventas_region DESC;
